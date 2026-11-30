@@ -55,6 +55,8 @@ import { EmptyState } from '../components/EmptyState'
 import { ConfirmDialog } from '../components/Modal'
 import { TimerCell } from '../components/TimerCell'
 import { CardioSetRow, type CardioDraft } from '../components/CardioSetRow'
+import { HiitRunner, type HiitRun } from '../components/HiitRunner'
+import { isHiitBlock } from '../lib/hiit'
 import { ExercisePhoto } from '../components/ExercisePhoto'
 import { SetBlockModal } from '../components/SetBlockModal'
 import { SuggestionBanner } from '../components/SuggestionBanner'
@@ -197,6 +199,10 @@ export function SessionPage() {
   // progresso, o que faz o bloco concluído fechar e o próximo abrir sozinho.
   const [openBlocks, setOpenBlocks] = useState<Record<string, boolean>>({})
   const [openExercises, setOpenExercises] = useState<Record<string, boolean>>({})
+  /** Cronômetro de tiros em andamento, por bloco. */
+  const [hiitRuns, setHiitRuns] = useState<Record<string, HiitRun>>({})
+  /** Blocos de tiros com a lista de séries aberta; fechada, sobra o cronômetro. */
+  const [openHiitRows, setOpenHiitRows] = useState<Record<string, boolean>>({})
   /** Bloco cuja prescrição está sendo ajustada sem sair do treino. */
   const [editingBlock, setEditingBlock] = useState<{
     block: SetBlock
@@ -517,7 +523,12 @@ export function SessionPage() {
     if (blockLogs.length === 0) return 'nada registrado'
 
     if (block.target.kind === 'cardio') {
-      return blockLogs.map((log) => formatCardioLog(log)).join(' · ')
+      const parts = blockLogs.map((log) => formatCardioLog(log))
+      // 25 tiros iguais viram "25 × 30s", e não uma parede de "30s · 30s".
+      if (parts.length > 1 && parts.every((part) => part === parts[0])) {
+        return `${parts.length} × ${parts[0]}`
+      }
+      return parts.join(' · ')
     }
 
     if (block.target.kind === 'time') {
@@ -884,6 +895,72 @@ export function SessionPage() {
                   const blockDone = isBlockDone(block)
                   const blockOpen = isBlockOpen(block)
 
+                  const hiit = isCardioRow && isHiitBlock(block)
+                  const hiitWork =
+                    block.target.kind === 'cardio' ? (block.target.seconds ?? 0) : 0
+                  const showCardioRows = !hiit || (openHiitRows[block.id] ?? false)
+
+                  const cardioTargetOf = (field: CardioField) => {
+                    if (block.target.kind !== 'cardio') return undefined
+                    switch (field) {
+                      case 'seconds':
+                        return block.target.seconds
+                      case 'distance':
+                        return block.target.distance
+                      case 'speed':
+                        return block.target.speed
+                      case 'incline':
+                        return block.target.incline
+                      case 'resistance':
+                        return block.target.resistance
+                      default:
+                        return undefined
+                    }
+                  }
+
+                  // Vale o que foi digitado, depois o registrado, depois o
+                  // prescrito e por fim o mesmo trecho da última vez.
+                  const cardioValuesOf = (setIndex: number, log: SetLog | undefined) => {
+                    const draft = drafts[rowKey(block.id, setIndex)] ?? {}
+                    const before = history?.bySetIndex.get(setIndex)
+                    const values: CardioDraft = {}
+                    for (const field of cardioFields) {
+                      values[field] =
+                        draft[field] ??
+                        (log
+                          ? toInput(log[field])
+                          : toInput(cardioTargetOf(field) ?? before?.[field]))
+                    }
+                    return values
+                  }
+
+                  const persistCardio = (
+                    setIndex: number,
+                    existing: SetLog | undefined,
+                    override: CardioDraft = {},
+                  ) => {
+                    const values = { ...cardioValuesOf(setIndex, existing), ...override }
+                    const note = drafts[rowKey(block.id, setIndex)]?.note ?? existing?.note ?? ''
+                    return saveSetLog({
+                      id: existing?.id,
+                      sessionId: session.id,
+                      exerciseId: exercise.id,
+                      variantId: row.variantId,
+                      swapped: row.swapped,
+                      workoutItemId: item.id,
+                      blockId: block.id,
+                      setIndex,
+                      seconds: parseNumber(values.seconds ?? ''),
+                      distance: parseNumber(values.distance ?? ''),
+                      speed: parseNumber(values.speed ?? ''),
+                      incline: parseNumber(values.incline ?? ''),
+                      resistance: parseNumber(values.resistance ?? ''),
+                      heartRate: parseNumber(values.heartRate ?? ''),
+                      calories: parseNumber(values.calories ?? ''),
+                      note,
+                    })
+                  }
+
                   return (
                     <div
                       key={block.id}
@@ -971,63 +1048,61 @@ export function SessionPage() {
                         </div>
                       )}
 
+                      {isCardioRow && hiit && (
+                        <>
+                          <HiitRunner
+                            work={hiitWork}
+                            rest={block.restSeconds ?? 0}
+                            total={setCountOf(block)}
+                            pending={Array.from(
+                              { length: setCountOf(block) },
+                              (_, index) => index,
+                            ).filter(
+                              (index) => !blockLogs.some((log) => log.setIndex === index),
+                            )}
+                            run={hiitRuns[block.id]}
+                            onRunChange={(run) =>
+                              setHiitRuns((current) => {
+                                const next = { ...current }
+                                if (run) next[block.id] = run
+                                else delete next[block.id]
+                                return next
+                              })
+                            }
+                            onRoundDone={(setIndex) => {
+                              // Concluído na mão no meio da rodada: fica como está.
+                              if (blockLogs.some((log) => log.setIndex === setIndex)) return
+                              void persistCardio(setIndex, undefined, {
+                                seconds: String(hiitWork),
+                              })
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className="btn btn--sm btn--ghost"
+                            style={{ marginTop: 8 }}
+                            aria-expanded={showCardioRows}
+                            onClick={() =>
+                              setOpenHiitRows((current) => ({
+                                ...current,
+                                [block.id]: !showCardioRows,
+                              }))
+                            }
+                          >
+                            {showCardioRows
+                              ? 'Esconder os tiros'
+                              : `Ver os tiros um a um · ${blockLogs.length} de ${setCountOf(block)}`}
+                          </button>
+                        </>
+                      )}
+
                       {isCardioRow &&
+                        showCardioRows &&
                         Array.from({ length: setCountOf(block) }, (_, setIndex) => {
                           const key = rowKey(block.id, setIndex)
                           const log = blockLogs.find((entry) => entry.setIndex === setIndex)
-                          const draft = drafts[key] ?? {}
-                          const prescribed =
-                            block.target.kind === 'cardio' ? block.target : undefined
-
-                          const fromTarget = (field: CardioField) => {
-                            switch (field) {
-                              case 'seconds':
-                                return prescribed?.seconds
-                              case 'distance':
-                                return prescribed?.distance
-                              case 'speed':
-                                return prescribed?.speed
-                              case 'incline':
-                                return prescribed?.incline
-                              case 'resistance':
-                                return prescribed?.resistance
-                              default:
-                                return undefined
-                            }
-                          }
-
-                          // Vale o que foi digitado, depois o registrado, depois o
-                          // prescrito e por fim o mesmo trecho da última vez.
-                          const before = history?.bySetIndex.get(setIndex)
-                          const values: CardioDraft = {}
-                          for (const field of cardioFields) {
-                            values[field] =
-                              draft[field] ??
-                              (log
-                                ? toInput(log[field])
-                                : toInput(fromTarget(field) ?? before?.[field]))
-                          }
-
-                          const noteValue = draft.note ?? log?.note ?? ''
-                          const persistCardio = (existing: SetLog | undefined) =>
-                            saveSetLog({
-                              id: existing?.id,
-                              sessionId: session.id,
-                              exerciseId: exercise.id,
-                              variantId: row.variantId,
-                              swapped: row.swapped,
-                              workoutItemId: item.id,
-                              blockId: block.id,
-                              setIndex,
-                              seconds: parseNumber(values.seconds ?? ''),
-                              distance: parseNumber(values.distance ?? ''),
-                              speed: parseNumber(values.speed ?? ''),
-                              incline: parseNumber(values.incline ?? ''),
-                              resistance: parseNumber(values.resistance ?? ''),
-                              heartRate: parseNumber(values.heartRate ?? ''),
-                              calories: parseNumber(values.calories ?? ''),
-                              note: noteValue,
-                            })
+                          const values = cardioValuesOf(setIndex, log)
+                          const noteValue = drafts[key]?.note ?? log?.note ?? ''
 
                           return (
                             <CardioSetRow
@@ -1040,16 +1115,16 @@ export function SessionPage() {
                               noteValue={noteValue}
                               noteOpen={openNotes[key] || noteValue.length > 0}
                               onChange={(field, value) => patchDraft(key, { [field]: value })}
-                              onFieldBlur={() => log && void persistCardio(log)}
+                              onFieldBlur={() => log && void persistCardio(setIndex, log)}
                               onToggleDone={() => {
                                 if (log) void deleteSetLog(log.id)
-                                else void persistCardio(undefined)
+                                else void persistCardio(setIndex, undefined)
                               }}
                               onToggleNote={() =>
                                 setOpenNotes((current) => ({ ...current, [key]: !current[key] }))
                               }
                               onNoteChange={(value) => patchDraft(key, { note: value })}
-                              onNoteBlur={() => log && void persistCardio(log)}
+                              onNoteBlur={() => log && void persistCardio(setIndex, log)}
                             />
                           )
                         })}
