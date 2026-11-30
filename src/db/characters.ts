@@ -83,6 +83,7 @@ export const PROVA_BY_SEED_NAME: Record<string, ProvaId> = {
   'Puxada frontal': 'puxada',
   'Remada curvada': 'remada',
   'Remada baixa': 'remada',
+  'Remada baixa com triângulo': 'remada',
   'Rosca direta': 'rosca',
   'Tríceps na polia': 'triceps',
   'Cadeira extensora': 'extensora',

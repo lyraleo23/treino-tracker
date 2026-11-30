@@ -18,6 +18,7 @@ const SEED: SeedExercise[] = [
   ['Puxada frontal', 'reps', 'Costas'],
   ['Remada curvada', 'reps', 'Costas'],
   ['Remada baixa', 'reps', 'Costas'],
+  ['Remada baixa com triângulo', 'reps', 'Costas'],
   ['Desenvolvimento com halteres', 'reps', 'Ombros'],
   ['Elevação lateral', 'reps', 'Ombros'],
   ['Rosca direta', 'reps', 'Bíceps'],

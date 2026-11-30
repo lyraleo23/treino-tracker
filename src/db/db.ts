@@ -908,7 +908,8 @@ class TreinoDB extends Dexie {
 
     // A "Mesa / cadeira flexora" era a cadeira: fica com esse nome e o
     // histórico, e a mesa flexora ganha exercício próprio. As duas disputam a
-    // mesma prova, como a remada curvada e a baixa.
+    // mesma prova, como a remada curvada e a baixa. Entra também a remada
+    // baixa com triângulo.
     this.version(11)
       .stores({})
       .upgrade(async (tx) => {
@@ -925,8 +926,13 @@ class TreinoDB extends Dexie {
           byName.set(key('Cadeira flexora'), combined)
         }
 
+        const added: [name: string, muscleGroup: string, prova: ProvaId][] = [
+          ['Cadeira flexora', 'Pernas', 'flexora'],
+          ['Mesa flexora', 'Pernas', 'flexora'],
+          ['Remada baixa com triângulo', 'Costas', 'remada'],
+        ]
         const now = Date.now()
-        for (const [i, name] of ['Cadeira flexora', 'Mesa flexora'].entries()) {
+        for (const [i, [name, muscleGroup, prova]] of added.entries()) {
           const existing = byName.get(key(name))
           if (existing) {
             if (existing.archived) await table.update(existing.id, { archived: 0 })
@@ -936,8 +942,8 @@ class TreinoDB extends Dexie {
             id: newId(),
             name,
             kind: 'reps',
-            muscleGroup: 'Pernas',
-            prova: 'flexora',
+            muscleGroup,
+            prova,
             archived: 0,
             createdAt: now + i,
           }
