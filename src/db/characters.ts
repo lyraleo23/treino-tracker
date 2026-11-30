@@ -87,6 +87,9 @@ export const PROVA_BY_SEED_NAME: Record<string, ProvaId> = {
   'Tríceps na polia': 'triceps',
   'Cadeira extensora': 'extensora',
   'Mesa flexora': 'flexora',
+  'Panturrilha máquina': 'panturrilha',
+  // Nome antigo da panturrilha máquina. Fica porque a migração da v8 lê esta
+  // lista antes da v10 renomear o exercício.
   'Panturrilha em pé': 'panturrilha',
   'Desenvolvimento com halteres': 'desenvolvimento-halteres',
   Prancha: 'prancha',

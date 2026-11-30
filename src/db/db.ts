@@ -1,5 +1,6 @@
 import Dexie, { type Table } from 'dexie'
 import { newId } from '../lib/id'
+import { normalizeSearchText } from '../lib/format'
 import { PROVA_BY_SEED_NAME, type ProvaId } from './characters'
 
 /**
@@ -857,6 +858,52 @@ class TreinoDB extends Dexie {
               exercise.prova = 'crucifixo'
             }
           })
+      })
+
+    // A panturrilha em pé vira panturrilha máquina, e o catálogo ganha os
+    // exercícios que faltavam. O seed só roda com o catálogo vazio, então quem
+    // já usa o app recebe isto por aqui. A lista é uma cópia congelada: mexer
+    // no seed depois não pode mudar o que esta versão fez.
+    this.version(10)
+      .stores({})
+      .upgrade(async (tx) => {
+        const table = tx.table('exercises')
+        const exercises: Exercise[] = await table.toArray()
+        const byName = new Map(exercises.map((e) => [normalizeSearchText(e.name), e]))
+
+        const calf = byName.get(normalizeSearchText('Panturrilha em pé'))
+        if (calf && !byName.has(normalizeSearchText('Panturrilha máquina'))) {
+          await table.update(calf.id, { name: 'Panturrilha máquina' })
+        }
+
+        const added: [name: string, kind: ExerciseKind, muscleGroup: string, weightStep?: number][] = [
+          ['Tríceps testa', 'reps', 'Tríceps'],
+          ['Stiff', 'reps', 'Pernas'],
+          ['Agachamento Smith', 'reps', 'Pernas'],
+          ['Panturrilha no leg press', 'reps', 'Pernas', 5],
+          ['Abdominal infra', 'reps', 'Core'],
+          ['Abdominal oblíquo', 'reps', 'Core'],
+        ]
+        const now = Date.now()
+        for (const [i, [name, kind, muscleGroup, weightStep]] of added.entries()) {
+          const existing = byName.get(normalizeSearchText(name))
+          if (existing) {
+            // Arquivado com o mesmo nome: volta com o histórico, em vez de
+            // nascer um gêmeo vazio ao lado dele.
+            if (existing.archived) await table.update(existing.id, { archived: 0 })
+            continue
+          }
+          const exercise: Exercise = {
+            id: newId(),
+            name,
+            kind,
+            muscleGroup,
+            weightStep,
+            archived: 0,
+            createdAt: now + i,
+          }
+          await table.add(exercise)
+        }
       })
   }
 }

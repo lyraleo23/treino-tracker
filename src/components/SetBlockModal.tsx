@@ -62,6 +62,9 @@ const KIND_ORDER: BlockKind[] = [
 // 10s e 20s existem por causa do cluster, onde o respiro entre blocos é curto
 // de propósito — sem eles o tipo não daria para montar na mão.
 const REST_PRESETS = [10, 20, 30, 60, 90, 120, 180]
+// O "até" ganha 40s para faixas curtas como "30 a 40s", comuns em treino de
+// densidade; como início da faixa o valor não faz falta.
+const REST_MAX_PRESETS = [10, 20, 30, 40, 60, 90, 120, 180]
 
 function minutesLabel(seconds: number): string {
   return seconds % 60 === 0 ? `${seconds / 60}min` : `${seconds}s`
@@ -386,7 +389,7 @@ export function SetBlockModal({
                 >
                   Exato
                 </button>
-                {REST_PRESETS.filter((preset) => preset > rest).map((preset, index) => (
+                {REST_MAX_PRESETS.filter((preset) => preset > rest).map((preset, index) => (
                   <button
                     key={preset}
                     type="button"
