@@ -30,6 +30,7 @@ const SEED: SeedExercise[] = [
   ['Stiff', 'reps', 'Pernas'],
   ['Cadeira extensora', 'reps', 'Pernas'],
   ['Mesa flexora', 'reps', 'Pernas'],
+  ['Cadeira flexora', 'reps', 'Pernas'],
   ['Cadeira abdutora', 'reps', 'Pernas'],
   ['Cadeira adutora', 'reps', 'Pernas'],
   ['Panturrilha máquina', 'reps', 'Pernas'],

@@ -905,6 +905,45 @@ class TreinoDB extends Dexie {
           await table.add(exercise)
         }
       })
+
+    // A "Mesa / cadeira flexora" era a cadeira: fica com esse nome e o
+    // histórico, e a mesa flexora ganha exercício próprio. As duas disputam a
+    // mesma prova, como a remada curvada e a baixa.
+    this.version(11)
+      .stores({})
+      .upgrade(async (tx) => {
+        const table = tx.table('exercises')
+        const exercises: Exercise[] = await table.toArray()
+        // "Mesa/cadeira", "Mesa / Cadeira": o espaço em volta da barra não conta.
+        const key = (name: string) => normalizeSearchText(name).replace(/\s*\/\s*/g, '/')
+        const byName = new Map(exercises.map((e) => [key(e.name), e]))
+
+        const combined =
+          byName.get(key('Mesa / cadeira flexora')) ?? byName.get(key('Cadeira / mesa flexora'))
+        if (combined && !byName.has(key('Cadeira flexora'))) {
+          await table.update(combined.id, { name: 'Cadeira flexora' })
+          byName.set(key('Cadeira flexora'), combined)
+        }
+
+        const now = Date.now()
+        for (const [i, name] of ['Cadeira flexora', 'Mesa flexora'].entries()) {
+          const existing = byName.get(key(name))
+          if (existing) {
+            if (existing.archived) await table.update(existing.id, { archived: 0 })
+            continue
+          }
+          const exercise: Exercise = {
+            id: newId(),
+            name,
+            kind: 'reps',
+            muscleGroup: 'Pernas',
+            prova: 'flexora',
+            archived: 0,
+            createdAt: now + i,
+          }
+          await table.add(exercise)
+        }
+      })
   }
 }
 

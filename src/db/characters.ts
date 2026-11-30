@@ -46,7 +46,7 @@ export const PROVAS = [
   },
   { id: 'triceps', name: 'Tríceps', unit: 'kg', inPhrase: 'no tríceps' },
   { id: 'extensora', name: 'Cadeira extensora', unit: 'kg', inPhrase: 'na cadeira extensora' },
-  { id: 'flexora', name: 'Mesa flexora', unit: 'kg', inPhrase: 'na mesa flexora' },
+  { id: 'flexora', name: 'Flexora', unit: 'kg', inPhrase: 'na flexora' },
   { id: 'panturrilha', name: 'Panturrilha', unit: 'kg', inPhrase: 'na panturrilha' },
   { id: 'kettlebell', name: 'Kettlebell swing', unit: 'kg', inPhrase: 'no kettlebell swing' },
   { id: 'prancha', name: 'Prancha', unit: 's', inPhrase: 'na prancha' },
@@ -87,6 +87,7 @@ export const PROVA_BY_SEED_NAME: Record<string, ProvaId> = {
   'Tríceps na polia': 'triceps',
   'Cadeira extensora': 'extensora',
   'Mesa flexora': 'flexora',
+  'Cadeira flexora': 'flexora',
   'Panturrilha máquina': 'panturrilha',
   // Nome antigo da panturrilha máquina. Fica porque a migração da v8 lê esta
   // lista antes da v10 renomear o exercício.
