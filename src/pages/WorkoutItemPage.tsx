@@ -8,6 +8,7 @@ import {
   CLUSTER_DEFAULT,
   WARMUP_DEFAULT,
   addSetBlock,
+  addSetBlocks,
   applyPreset,
   deleteSetBlock,
   duplicateSetBlock,
@@ -18,6 +19,8 @@ import {
 import { PageHeader } from '../components/PageHeader'
 import { EmptyState } from '../components/EmptyState'
 import { SetBlockModal, type BlockFormData } from '../components/SetBlockModal'
+import { HiitBuilderModal } from '../components/HiitBuilderModal'
+import { hiitBlocks } from '../lib/hiit'
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon } from '../components/icons'
 import { blockPlanParts, formatBlockLabel, formatRest } from '../lib/format'
 import { resolveVariantId, variantName, variantsOf } from '../lib/variants'
@@ -26,6 +29,7 @@ export function WorkoutItemPage() {
   const { workoutId, itemId } = useParams<{ workoutId: string; itemId: string }>()
   const [creating, setCreating] = useState<Partial<BlockFormData> | null>(null)
   const [editing, setEditing] = useState<SetBlock | null>(null)
+  const [buildingHiit, setBuildingHiit] = useState(false)
 
   const data = useLiveQuery(async () => {
     if (!itemId) return null
@@ -122,9 +126,18 @@ export function WorkoutItemPage() {
             description="Use um modelo pronto ou monte os blocos um a um."
             action={
               <div className="stack">
+                {exercise.kind === 'cardio' && (
+                  <button
+                    type="button"
+                    className="btn btn--primary"
+                    onClick={() => setBuildingHiit(true)}
+                  >
+                    Montar HIIT
+                  </button>
+                )}
                 <button
                   type="button"
-                  className="btn btn--primary"
+                  className={exercise.kind === 'cardio' ? 'btn' : 'btn btn--primary'}
                   onClick={() =>
                     itemId &&
                     void applyPreset(
@@ -249,13 +262,22 @@ export function WorkoutItemPage() {
                 Bloco de aquecimento
               </button>
               {exercise.kind === 'cardio' ? (
-                <button
-                  type="button"
-                  className="btn btn--block"
-                  onClick={() => setCreating({ kind: 'interval', sets: 1 })}
-                >
-                  Trecho
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className="btn btn--block"
+                    onClick={() => setCreating({ kind: 'interval', sets: 1 })}
+                  >
+                    Trecho
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--block"
+                    onClick={() => setBuildingHiit(true)}
+                  >
+                    HIIT
+                  </button>
+                </>
               ) : (
                 <>
                   <button
@@ -317,6 +339,17 @@ export function WorkoutItemPage() {
           onSave={async (form) => {
             await addSetBlock(itemId, form)
             setCreating(null)
+          }}
+        />
+      )}
+
+      {buildingHiit && itemId && (
+        <HiitBuilderModal
+          exerciseName={exercise.name}
+          onClose={() => setBuildingHiit(false)}
+          onSave={async (plan) => {
+            await addSetBlocks(itemId, hiitBlocks(plan))
+            setBuildingHiit(false)
           }}
         />
       )}
