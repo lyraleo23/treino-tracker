@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import Dexie from 'dexie'
 import { db, type Exercise } from '../db/db'
 import {
+  addSetBlocks,
   addWorkoutItem,
   copyWorkoutToProgram,
   deleteWorkout,
@@ -17,6 +18,8 @@ import { EmptyState } from '../components/EmptyState'
 import { ConfirmDialog, Modal } from '../components/Modal'
 import { ExercisePicker } from '../components/ExercisePicker'
 import { WorkoutFormModal } from '../components/WorkoutFormModal'
+import { HiitBuilderModal } from '../components/HiitBuilderModal'
+import { hiitBlocks, type HiitPlan } from '../lib/hiit'
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '../components/icons'
 import { formatBlocksSummary } from '../lib/format'
 import { defaultVariantId, exerciseLabel, resolveVariantId, variantsOf } from '../lib/variants'
@@ -29,6 +32,8 @@ export function WorkoutEditPage() {
   const [pendingExercise, setPendingExercise] = useState<Exercise | null>(null)
   /** Forma escolhida para o exercício que está entrando no treino. */
   const [pendingVariant, setPendingVariant] = useState<string | undefined>(undefined)
+  /** O aeróbico que está entrando como HIIT; o construtor fica aberto sobre ele. */
+  const [hiitExercise, setHiitExercise] = useState<Exercise | null>(null)
   const [removingItem, setRemovingItem] = useState<{ id: string; name: string } | null>(null)
   const [renaming, setRenaming] = useState(false)
   const [copying, setCopying] = useState(false)
@@ -76,6 +81,17 @@ export function WorkoutEditPage() {
     setPendingExercise(null)
     // Sem modelo o exercício nasce vazio, então já abre a tela de montagem.
     if (!preset) navigate(`/treinos/${workoutId}/item/${itemId}`)
+  }
+
+  async function handleAddHiit(exercise: Exercise, plan: HiitPlan) {
+    if (!workoutId) return
+    const itemId = await addWorkoutItem({
+      workoutId,
+      exerciseId: exercise.id,
+      variantId: resolveVariantId(exercise, pendingVariant),
+    })
+    await addSetBlocks(itemId, hiitBlocks(plan))
+    setHiitExercise(null)
   }
 
   if (data === null) {
@@ -336,6 +352,20 @@ export function WorkoutEditPage() {
                 <button
                   type="button"
                   className="btn btn--block btn--primary"
+                  onClick={() => {
+                    // O construtor toma o lugar desta janela; cancelar volta a ela.
+                    setHiitExercise(pendingExercise)
+                    setPendingExercise(null)
+                  }}
+                >
+                  HIIT
+                  <span className="hint" style={{ marginLeft: 6 }}>
+                    aquecimento, tiros e desaquecimento
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--block"
                   onClick={() => void handleAdd(pendingExercise, 'cardioLadder')}
                 >
                   Escada de trechos
@@ -402,6 +432,17 @@ export function WorkoutEditPage() {
             </button>
           </div>
         </Modal>
+      )}
+
+      {hiitExercise && (
+        <HiitBuilderModal
+          exerciseName={hiitExercise.name}
+          onClose={() => {
+            setPendingExercise(hiitExercise)
+            setHiitExercise(null)
+          }}
+          onSave={(plan) => handleAddHiit(hiitExercise, plan)}
+        />
       )}
 
       {removingItem && (

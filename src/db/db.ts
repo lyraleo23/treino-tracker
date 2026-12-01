@@ -1,5 +1,6 @@
 import Dexie, { type Table } from 'dexie'
 import { newId } from '../lib/id'
+import { normalizeSearchText } from '../lib/format'
 import { PROVA_BY_SEED_NAME, type ProvaId } from './characters'
 
 /**
@@ -857,6 +858,97 @@ class TreinoDB extends Dexie {
               exercise.prova = 'crucifixo'
             }
           })
+      })
+
+    // A panturrilha em pé vira panturrilha máquina, e o catálogo ganha os
+    // exercícios que faltavam. O seed só roda com o catálogo vazio, então quem
+    // já usa o app recebe isto por aqui. A lista é uma cópia congelada: mexer
+    // no seed depois não pode mudar o que esta versão fez.
+    this.version(10)
+      .stores({})
+      .upgrade(async (tx) => {
+        const table = tx.table('exercises')
+        const exercises: Exercise[] = await table.toArray()
+        const byName = new Map(exercises.map((e) => [normalizeSearchText(e.name), e]))
+
+        const calf = byName.get(normalizeSearchText('Panturrilha em pé'))
+        if (calf && !byName.has(normalizeSearchText('Panturrilha máquina'))) {
+          await table.update(calf.id, { name: 'Panturrilha máquina' })
+        }
+
+        const added: [name: string, kind: ExerciseKind, muscleGroup: string, weightStep?: number][] = [
+          ['Tríceps testa', 'reps', 'Tríceps'],
+          ['Stiff', 'reps', 'Pernas'],
+          ['Agachamento Smith', 'reps', 'Pernas'],
+          ['Panturrilha no leg press', 'reps', 'Pernas', 5],
+          ['Abdominal infra', 'reps', 'Core'],
+          ['Abdominal oblíquo', 'reps', 'Core'],
+        ]
+        const now = Date.now()
+        for (const [i, [name, kind, muscleGroup, weightStep]] of added.entries()) {
+          const existing = byName.get(normalizeSearchText(name))
+          if (existing) {
+            // Arquivado com o mesmo nome: volta com o histórico, em vez de
+            // nascer um gêmeo vazio ao lado dele.
+            if (existing.archived) await table.update(existing.id, { archived: 0 })
+            continue
+          }
+          const exercise: Exercise = {
+            id: newId(),
+            name,
+            kind,
+            muscleGroup,
+            weightStep,
+            archived: 0,
+            createdAt: now + i,
+          }
+          await table.add(exercise)
+        }
+      })
+
+    // A "Mesa / cadeira flexora" era a cadeira: fica com esse nome e o
+    // histórico, e a mesa flexora ganha exercício próprio. As duas disputam a
+    // mesma prova, como a remada curvada e a baixa. Entra também a remada
+    // baixa com triângulo.
+    this.version(11)
+      .stores({})
+      .upgrade(async (tx) => {
+        const table = tx.table('exercises')
+        const exercises: Exercise[] = await table.toArray()
+        // "Mesa/cadeira", "Mesa / Cadeira": o espaço em volta da barra não conta.
+        const key = (name: string) => normalizeSearchText(name).replace(/\s*\/\s*/g, '/')
+        const byName = new Map(exercises.map((e) => [key(e.name), e]))
+
+        const combined =
+          byName.get(key('Mesa / cadeira flexora')) ?? byName.get(key('Cadeira / mesa flexora'))
+        if (combined && !byName.has(key('Cadeira flexora'))) {
+          await table.update(combined.id, { name: 'Cadeira flexora' })
+          byName.set(key('Cadeira flexora'), combined)
+        }
+
+        const added: [name: string, muscleGroup: string, prova: ProvaId][] = [
+          ['Cadeira flexora', 'Pernas', 'flexora'],
+          ['Mesa flexora', 'Pernas', 'flexora'],
+          ['Remada baixa com triângulo', 'Costas', 'remada'],
+        ]
+        const now = Date.now()
+        for (const [i, [name, muscleGroup, prova]] of added.entries()) {
+          const existing = byName.get(key(name))
+          if (existing) {
+            if (existing.archived) await table.update(existing.id, { archived: 0 })
+            continue
+          }
+          const exercise: Exercise = {
+            id: newId(),
+            name,
+            kind: 'reps',
+            muscleGroup,
+            prova,
+            archived: 0,
+            createdAt: now + i,
+          }
+          await table.add(exercise)
+        }
       })
   }
 }

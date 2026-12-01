@@ -909,7 +909,7 @@ export type BlockPreset =
   | 'cardio'
   | 'cardioLadder'
 
-type BlockDraft = Omit<SetBlock, 'id' | 'workoutItemId' | 'order'>
+export type BlockDraft = Omit<SetBlock, 'id' | 'workoutItemId' | 'order'>
 
 /** Bloco de aquecimento sugerido ao adicionar um do tipo warmup. */
 export const WARMUP_DEFAULT: BlockDraft = {
@@ -1022,8 +1022,16 @@ export async function applyPreset(
   workoutItemId: string,
   preset: BlockPreset,
 ): Promise<void> {
+  await addSetBlocks(workoutItemId, PRESETS[preset])
+}
+
+/** Acrescenta os blocos no fim do exercício, na ordem dada — o HIIT, por exemplo. */
+export async function addSetBlocks(
+  workoutItemId: string,
+  drafts: BlockDraft[],
+): Promise<void> {
   const start = await nextBlockOrder(workoutItemId)
-  const blocks: SetBlock[] = PRESETS[preset].map((draft, index) => ({
+  const blocks: SetBlock[] = drafts.map((draft, index) => ({
     ...draft,
     id: newId(),
     workoutItemId,

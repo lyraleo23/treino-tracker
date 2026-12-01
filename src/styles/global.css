@@ -534,6 +534,109 @@ h3 {
   --block-color: var(--block-interval);
 }
 
+/* --- Cronômetro de tiros (HIIT) -------------------------------------- */
+
+.hiit-start {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* A cor diz a fase de longe, com o celular no painel da esteira: verde é tiro,
+   azul é descanso, amarelo é a contagem antes de começar. */
+.hiit {
+  --hiit-color: var(--text-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--hiit-color) 55%, var(--border));
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.hiit.is-work {
+  --hiit-color: var(--accent);
+}
+
+.hiit.is-rest {
+  --hiit-color: var(--info);
+}
+
+.hiit.is-prep {
+  --hiit-color: var(--warn);
+}
+
+.hiit.is-paused {
+  --hiit-color: var(--text-faint);
+}
+
+.hiit__title {
+  color: var(--hiit-color);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.hiit__clock {
+  color: var(--hiit-color);
+  font-size: 56px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: center;
+}
+
+.hiit__bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-3);
+}
+
+.hiit__bar span {
+  display: block;
+  height: 100%;
+  background: var(--hiit-color);
+  transition: width 0.2s linear;
+}
+
+.hiit__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--text-dim);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Tiros, tiro e descanso numa linha; aquecimento e desaquecimento na outra. */
+.hiit-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hiit-grid > :nth-child(-n + 3) {
+  grid-column: span 2;
+}
+
+.hiit-grid > :nth-child(n + 4) {
+  grid-column: span 3;
+}
+
+.chip-option__sub {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.75;
+}
+
 /* --- Campos de aeróbico ---------------------------------------------- */
 
 .cardio-grid {
