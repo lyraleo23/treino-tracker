@@ -27,6 +27,12 @@ export const PROVAS = [
   { id: 'agachamento', name: 'Agachamento', unit: 'kg', inPhrase: 'no agachamento' },
   { id: 'terra', name: 'Levantamento terra', unit: 'kg', inPhrase: 'no levantamento terra' },
   { id: 'leg-press', name: 'Leg press', unit: 'kg', inPhrase: 'no leg press' },
+  {
+    id: 'elevacao-pelvica',
+    name: 'Elevação pélvica',
+    unit: 'kg',
+    inPhrase: 'na elevação pélvica',
+  },
   { id: 'desenvolvimento', name: 'Desenvolvimento', unit: 'kg', inPhrase: 'no desenvolvimento' },
   // Carga de UM halter, como se anota no app: comparar o par com a barra de
   // alguém seria injusto para os dois lados.

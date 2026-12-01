@@ -3,7 +3,7 @@ import { toLevels, type Observation, type Sheet } from './sheet'
 
 /**
  * GTA VI — cargas do levantamento "GTA VI — Exercícios e pesos encontrados",
- * versão 8 (nov/2026), tiradas das capturas do jogo. Os valores ficam em kg
+ * versão 11 (dez/2026), tiradas das capturas do jogo. Os valores ficam em kg
  * exatamente como aparecem na tela (114,4; 154,4...), sem arredondar.
  *
  * As cargas do menu de cada exercício SÃO os Strength Levels: a mais leve é a
@@ -17,14 +17,13 @@ import { toLevels, type Observation, type Sheet } from './sheet'
 
 /**
  * Kettlebell: a mesma lista para Jason e Lucia, e para qualquer variação com
- * kettlebell que aparecer (regra do levantamento). São três pesos, não
- * quatro: entram como Força 1 a 3, e a Força 4 fica sem kettlebell.
+ * kettlebell que aparecer (regra do levantamento).
  */
 const KETTLEBELL: Observation = {
   game: 'Kettlebell Swings',
-  kg: [12, 18, 24],
+  kg: [12, 18, 24, 28],
   status: 'confirmado',
-  note: 'Valores compartilhados entre os personagens.',
+  note: 'Valores compartilhados entre os personagens. O 28 kg foi confirmado pelo usuário.',
 }
 
 /**
@@ -78,9 +77,19 @@ const JASON: Sheet = {
     kg: [15.8, 18.1, 20.4, 29.4],
     status: 'confirmado',
   },
+  'elevacao-pelvica': {
+    game: 'Hip Thrusts',
+    kg: [100, 120, 144.4, 164.4],
+    status: 'confirmado',
+  },
+  extensora: {
+    game: 'Leg Extensions',
+    kg: [70, 84, 98, 112],
+    status: 'confirmado',
+  },
   kettlebell: KETTLEBELL,
-  // Pendentes: Pull-Ups e Dips (peso corporal), Leg Extensions, EZ Bar Curls,
-  // Treadmill e Exercise Bike.
+  // Pendentes: Pull-Ups e Dips (peso corporal) e EZ Bar Curls.
+  // Treadmill e Exercise Bike existem no jogo, mas sem carga nem velocidade.
 }
 
 const LUCIA: Sheet = {
@@ -131,8 +140,18 @@ const LUCIA: Sheet = {
     status: 'associacao-provavel',
     note: 'Seleção de peso junto ao rack de halteres, sem o nome do exercício legível.',
   },
+  'elevacao-pelvica': {
+    game: 'Hip Thrusts',
+    kg: [34, 50, 74.4, 90],
+    status: 'confirmado',
+  },
+  extensora: {
+    game: 'Leg Extensions',
+    kg: [28, 42, 56, 70],
+    status: 'confirmado',
+  },
   kettlebell: KETTLEBELL,
-  // Pendentes: EZ Bar Curls e Leg Extensions.
+  // Pendente: EZ Bar Curls.
 }
 
 export const GTA6_CHARACTERS: Character[] = [
