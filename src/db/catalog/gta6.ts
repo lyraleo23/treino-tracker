@@ -1,8 +1,9 @@
-import type { Character, CharacterLevel, ProvaId } from '../characters'
+import type { Character } from '../characters'
+import { toLevels, type Observation, type Sheet } from './sheet'
 
 /**
  * GTA VI — cargas do levantamento "GTA VI — Exercícios e pesos encontrados",
- * versão 8 (nov/2026), tiradas das capturas do jogo. Os valores ficam em kg
+ * versão 11 (dez/2026), tiradas das capturas do jogo. Os valores ficam em kg
  * exatamente como aparecem na tela (114,4; 154,4...), sem arredondar.
  *
  * As cargas do menu de cada exercício SÃO os Strength Levels: a mais leve é a
@@ -14,38 +15,15 @@ import type { Character, CharacterLevel, ProvaId } from '../characters'
  * anotado nos comentários e fora da Arena.
  */
 
-/** O status da informação no levantamento. */
-type Status =
-  /** Exercício e carga aparecem claramente na captura. */
-  | 'confirmado'
-  /** Carga clara, mas o nome do exercício não aparece legível na captura. */
-  | 'associacao-provavel'
-
-interface Observation {
-  /**
-   * As cargas do menu, em kg, da mais leve à mais pesada: a posição é o nível
-   * (a 1ª é a Força 1). Com menos cargas que níveis, os níveis de cima ficam
-   * sem esta prova.
-   */
-  kg: number[]
-  status: Status
-  /** Exercício como o jogo chama, para conferir com o levantamento. */
-  game: string
-  note?: string
-}
-
-type Sheet = Partial<Record<ProvaId, Observation>>
-
 /**
  * Kettlebell: a mesma lista para Jason e Lucia, e para qualquer variação com
- * kettlebell que aparecer (regra do levantamento). São três pesos, não
- * quatro: entram como Força 1 a 3, e a Força 4 fica sem kettlebell.
+ * kettlebell que aparecer (regra do levantamento).
  */
 const KETTLEBELL: Observation = {
   game: 'Kettlebell Swings',
-  kg: [12, 18, 24],
+  kg: [12, 18, 24, 28],
   status: 'confirmado',
-  note: 'Valores compartilhados entre os personagens.',
+  note: 'Valores compartilhados entre os personagens. O 28 kg foi confirmado pelo usuário.',
 }
 
 /**
@@ -99,9 +77,19 @@ const JASON: Sheet = {
     kg: [15.8, 18.1, 20.4, 29.4],
     status: 'confirmado',
   },
+  'elevacao-pelvica': {
+    game: 'Hip Thrusts',
+    kg: [100, 120, 144.4, 164.4],
+    status: 'confirmado',
+  },
+  extensora: {
+    game: 'Leg Extensions',
+    kg: [70, 84, 98, 112],
+    status: 'confirmado',
+  },
   kettlebell: KETTLEBELL,
-  // Pendentes: Pull-Ups e Dips (peso corporal), Leg Extensions, EZ Bar Curls,
-  // Treadmill e Exercise Bike.
+  // Pendentes: Pull-Ups e Dips (peso corporal) e EZ Bar Curls.
+  // Treadmill e Exercise Bike existem no jogo, mas sem carga nem velocidade.
 }
 
 const LUCIA: Sheet = {
@@ -152,21 +140,18 @@ const LUCIA: Sheet = {
     status: 'associacao-provavel',
     note: 'Seleção de peso junto ao rack de halteres, sem o nome do exercício legível.',
   },
+  'elevacao-pelvica': {
+    game: 'Hip Thrusts',
+    kg: [34, 50, 74.4, 90],
+    status: 'confirmado',
+  },
+  extensora: {
+    game: 'Leg Extensions',
+    kg: [28, 42, 56, 70],
+    status: 'confirmado',
+  },
   kettlebell: KETTLEBELL,
-  // Pendentes: EZ Bar Curls e Leg Extensions.
-}
-
-/** Um nível por posição na lista de cargas: a 1ª carga é a Força 1. */
-function toLevels(sheet: Sheet): CharacterLevel[] {
-  const levels: CharacterLevel[] = []
-  for (const [prova, observation] of Object.entries(sheet) as [ProvaId, Observation][]) {
-    const ordered = [...observation.kg].sort((a, b) => a - b)
-    ordered.forEach((kg, index) => {
-      levels[index] ??= { level: index + 1, loads: {} }
-      levels[index].loads[prova] = kg
-    })
-  }
-  return levels
+  // Pendente: EZ Bar Curls.
 }
 
 export const GTA6_CHARACTERS: Character[] = [

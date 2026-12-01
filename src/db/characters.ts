@@ -7,6 +7,7 @@
  */
 
 import { GTA6_CHARACTERS } from './catalog/gta6'
+import { GTA_SA_CHARACTERS } from './catalog/gta-sa'
 
 /** Unidade em que a prova é medida — carga ou tempo segurado. */
 export type ProvaUnit = 'kg' | 's'
@@ -26,6 +27,12 @@ export const PROVAS = [
   { id: 'agachamento', name: 'Agachamento', unit: 'kg', inPhrase: 'no agachamento' },
   { id: 'terra', name: 'Levantamento terra', unit: 'kg', inPhrase: 'no levantamento terra' },
   { id: 'leg-press', name: 'Leg press', unit: 'kg', inPhrase: 'no leg press' },
+  {
+    id: 'elevacao-pelvica',
+    name: 'Elevação pélvica',
+    unit: 'kg',
+    inPhrase: 'na elevação pélvica',
+  },
   { id: 'desenvolvimento', name: 'Desenvolvimento', unit: 'kg', inPhrase: 'no desenvolvimento' },
   // Carga de UM halter, como se anota no app: comparar o par com a barra de
   // alguém seria injusto para os dois lados.
@@ -191,7 +198,7 @@ export function rungName(rung: Rung): string {
  * números como vieram da fonte (libras, observações) e converte aqui na hora
  * de montar o personagem.
  */
-export const CHARACTERS: Character[] = [...GTA6_CHARACTERS]
+export const CHARACTERS: Character[] = [...GTA6_CHARACTERS, ...GTA_SA_CHARACTERS]
 
 /** Todos os degraus da Arena, de todos os personagens. */
 export const RUNGS: Rung[] = CHARACTERS.flatMap(rungsOf)
