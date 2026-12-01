@@ -77,8 +77,12 @@ sem backend e sem cadastro. Todos os dados ficam no próprio aparelho (IndexedDB
 - **Arena**: seus pesos contra os de personagens de jogos. Cada exercício pode
   disputar uma **prova** (Supino, Agachamento, Leg press, Prancha...), escolhida em
   *Editar → Prova da Arena*; os do catálogo inicial já vêm ligados. A comparação usa o
-  **maior peso levantado** nos **últimos 90 dias** — o mesmo tipo de número que o
-  personagem tem, o peso de uma série no jogo. Parou de treinar, a marca cai. (A
+  **maior peso da sessão mais recente** de cada exercício (dos **últimos 90 dias**)
+  — o mesmo tipo de número que o personagem tem, o peso de uma série no jogo.
+  Subiu a carga, a marca sobe; baixou, ela desce e o personagem pode voltar para a
+  sua frente. Num treino em andamento a marca só sobe (o aquecimento não derruba o
+  rival); terminado, vale o que a sessão fez. O maior peso da janela inteira também
+  está no código (`MARK_MODE` em `src/lib/strength.ts`). (A
   carga máxima estimada, peso × (1 + reps/30), também está no código, em
   `src/lib/strength.ts`, mas inflava o seu lado da comparação.)
   - **No treino**, o cartão do exercício mostra o rival — o personagem logo acima de
