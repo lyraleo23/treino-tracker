@@ -36,7 +36,9 @@ function summaryText(summary: CharacterSummary): { meta: string; value: string; 
       return { meta: 'Sem provas em comum suficientes', value: '—', done: false }
     }
     return {
-      meta: `${summary.character.game} · ${provasLabel(only.shared.length)}`,
+      meta: [summary.character.game, only.rung.tier, provasLabel(only.shared.length)]
+        .filter(Boolean)
+        .join(' · '),
       value: `${only.ratio >= 1 ? '✓ ' : ''}${formatRatio(only.ratio)}`,
       done: only.ratio >= 1,
     }
@@ -99,8 +101,13 @@ export function ArenaPage() {
             <CharacterAvatar character={you.rung.character} size="lg" />
             <div className="eyebrow">Você é</div>
             <div className="card__title card__title--lg">{you.rung.character.name}</div>
-            {levelName(you.rung) && (
-              <span className="chip chip--accent">{levelName(you.rung)}</span>
+            {(levelName(you.rung) || you.rung.tier) && (
+              <div className="chip-row">
+                {levelName(you.rung) && (
+                  <span className="chip chip--accent">{levelName(you.rung)}</span>
+                )}
+                {you.rung.tier && <span className="chip">{you.rung.tier}</span>}
+              </div>
             )}
             <div className="card__meta">{you.rung.character.game}</div>
             {you.rung.character.feat && (

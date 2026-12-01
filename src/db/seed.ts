@@ -20,6 +20,7 @@ const SEED: SeedExercise[] = [
   ['Remada baixa', 'reps', 'Costas'],
   ['Remada baixa com triângulo', 'reps', 'Costas'],
   ['Desenvolvimento com halteres', 'reps', 'Ombros'],
+  ['Crucifixo inverso com halteres', 'reps', 'Ombros'],
   ['Elevação lateral', 'reps', 'Ombros'],
   ['Rosca direta', 'reps', 'Bíceps'],
   ['Rosca martelo', 'reps', 'Bíceps'],
@@ -52,6 +53,7 @@ const SEED: SeedExercise[] = [
 /** Onde o incremento não é os 2,5 kg padrão. */
 const WEIGHT_STEP_BY_NAME: Record<string, number> = {
   'Elevação lateral': 1,
+  'Crucifixo inverso com halteres': 1,
   'Rosca martelo': 1,
   'Leg press': 5,
   'Panturrilha no leg press': 5,

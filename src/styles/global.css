@@ -1888,3 +1888,11 @@ html.is-scroll-locked body {
   border-color: var(--accent);
   color: var(--accent);
 }
+
+/* Selos lado a lado no cartão do personagem: tier, estimativa, revisão. */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}

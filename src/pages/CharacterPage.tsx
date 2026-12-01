@@ -3,7 +3,7 @@ import { useLocation, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { getArena } from '../db/arena'
-import { getCharacter, levelName, PROVAS, rungsOf } from '../db/characters'
+import { getCharacter, isEstimate, levelName, PROVAS, rungsOf } from '../db/characters'
 import { setCharacterPhoto } from '../db/actions'
 import {
   compareWith,
@@ -103,7 +103,15 @@ export function CharacterPage() {
         <section className="card arena-hero">
           <CharacterAvatar character={character} size="lg" />
           {character.feat && <p className="arena-hero__feat">“{character.feat}”</p>}
-          {character.provisional && <span className="chip chip--warn">Pesos em revisão</span>}
+          <div className="chip-row">
+            {result?.rung.tier && <span className="chip">{result.rung.tier}</span>}
+            {character.estimated === 'all' ? (
+              <span className="chip chip--warn">Estimativa recreativa</span>
+            ) : character.estimated?.length ? (
+              <span className="chip chip--warn">Parte estimada</span>
+            ) : null}
+            {character.provisional && <span className="chip chip--warn">Pesos em revisão</span>}
+          </div>
 
           {summary.reached && leveled && (
             <span className="chip chip--accent">
@@ -205,7 +213,10 @@ export function CharacterPage() {
                 return (
                   <tr key={prova.id}>
                     <td>{prova.name}</td>
-                    <td>{formatMark(theirs, prova.unit)}</td>
+                    <td>
+                      {isEstimate(character, prova.id) && '≈ '}
+                      {formatMark(theirs, prova.unit)}
+                    </td>
                     <td>{mine !== undefined ? formatMark(mine, prova.unit) : '—'}</td>
                     <td className={ratio !== undefined && ratio >= 1 ? 'is-beaten' : undefined}>
                       {ratio !== undefined ? formatRatio(ratio) : '—'}
@@ -219,8 +230,10 @@ export function CharacterPage() {
         <p className="hint">
           “—” é prova sem exercício ligado ou sem série nos últimos {STRENGTH_WINDOW_DAYS}{' '}
           dias. Na média, cada prova conta no máximo {formatRatio(RATIO_CAP)}.
+          {provas.some((prova) => isEstimate(character, prova.id)) &&
+            ' “≈” é estimativa recreativa do levantamento: carga plausível para uma série de 6 a 12 repetições, não valor do jogo.'}
           {character.provisional &&
-            ' Os números deste personagem foram vistos no jogo e ainda estão sendo conferidos.'}
+            ' Os números vistos no jogo ainda estão sendo conferidos.'}
         </p>
       </div>
     </>

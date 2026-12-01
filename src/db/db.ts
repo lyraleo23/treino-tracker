@@ -950,6 +950,108 @@ class TreinoDB extends Dexie {
           await table.add(exercise)
         }
       })
+
+    // Elenco do Multiverse Gym (v3.9): as provas passam a seguir um a um os
+    // exercícios do levantamento. Tudo por nome e só onde a pessoa não
+    // escolheu nada — uma prova já escolhida nunca é trocada, salvo a remada
+    // baixa, que a v8/v11 tinham posto na remada genérica.
+    this.version(12)
+      .stores({})
+      .upgrade(async (tx) => {
+        const table = tx.table('exercises')
+        const exercises: Exercise[] = await table.toArray()
+        const byName = new Map(exercises.map((e) => [normalizeSearchText(e.name), e]))
+        const find = (name: string) => byName.get(normalizeSearchText(name))
+
+        // Desenvolvimento e crucifixo inverso feitos na máquina, carga total:
+        // ganham o nome do aparelho, e a versão com halteres vira exercício
+        // próprio, por mão, como o levantamento estima.
+        const renamed: [from: string, to: string, prova: ProvaId][] = [
+          ['Desenvolvimento', 'Desenvolvimento máquina', 'desenvolvimento'],
+          ['Crucifixo inverso', 'Crucifixo inverso máquina', 'crucifixo-inverso-maquina'],
+        ]
+        for (const [from, to, prova] of renamed) {
+          const exercise = find(from)
+          if (!exercise || find(to)) continue
+          await table.update(exercise.id, { name: to, prova: exercise.prova ?? prova })
+          byName.set(normalizeSearchText(to), { ...exercise, name: to })
+        }
+
+        const added: [name: string, muscleGroup: string, prova: ProvaId][] = [
+          ['Desenvolvimento com halteres', 'Ombros', 'desenvolvimento-halteres'],
+          ['Crucifixo inverso com halteres', 'Ombros', 'crucifixo-inverso'],
+        ]
+        const now = Date.now()
+        for (const [i, [name, muscleGroup, prova]] of added.entries()) {
+          const existing = find(name)
+          if (existing) {
+            if (existing.archived) await table.update(existing.id, { archived: 0 })
+            continue
+          }
+          const exercise: Exercise = {
+            id: newId(),
+            name,
+            kind: 'reps',
+            muscleGroup,
+            prova,
+            weightStep: 1,
+            archived: 0,
+            createdAt: now + i,
+          }
+          await table.add(exercise)
+        }
+
+        // Ligações pelo nome. Cópia congelada: mexer nas provas depois não
+        // pode mudar o que esta versão fez.
+        const links: [name: string, prova: ProvaId][] = [
+          ['Agachamento', 'agachamento'],
+          ['Leg press unilateral', 'leg-press-unilateral'],
+          ['Cadeira flexora', 'flexora'],
+          ['Cadeira abdutora', 'abdutora'],
+          ['Cadeira adutora', 'adutora'],
+          ['Levantamento terra romano', 'terra-romano'],
+          ['Elevações pélvicas', 'elevacao-pelvica'],
+          ['Supino inclinado', 'supino-inclinado'],
+          ['Crucifixo reto', 'crucifixo-reto'],
+          ['Crucifixo inclinado', 'crucifixo-inclinado'],
+          ['Puxada aberta pronada', 'puxada'],
+          ['Puxada alta com triângulo', 'puxada-triangulo'],
+          ['Remada baixa supinada', 'remada-baixa'],
+          ['Remada curvada pronada', 'remada'],
+          ['Elevações frontais', 'elevacao-frontal'],
+          ['Elevações laterais', 'elevacao-lateral'],
+          ['Elevação lateral', 'elevacao-lateral'],
+          ['Rosca alternada no banco inclinado', 'rosca-inclinada'],
+          ['Rosca direta com barra W', 'rosca'],
+          ['Tríceps corda', 'triceps'],
+          ['Tríceps francês', 'triceps-frances'],
+          ['Abdominal prancha', 'prancha'],
+        ]
+        for (const [name, prova] of links) {
+          const exercise = find(name)
+          if (exercise && !exercise.prova) await table.update(exercise.id, { prova })
+        }
+
+        for (const name of ['Remada baixa', 'Remada baixa com triângulo']) {
+          const exercise = find(name)
+          if (exercise?.prova === 'remada') {
+            await table.update(exercise.id, { prova: 'remada-baixa' })
+          }
+        }
+
+        // Correção pedida: uma série da cadeira adutora (30/10/2026) foi
+        // anotada como 195 kg; as outras três do mesmo cluster eram 95.
+        const adductor = find('Cadeira adutora')
+        if (adductor) {
+          await tx
+            .table('setLogs')
+            .where('exerciseId')
+            .equals(adductor.id)
+            .modify((log: SetLog) => {
+              if (log.weight === 195) log.weight = 95
+            })
+        }
+      })
   }
 }
 

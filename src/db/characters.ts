@@ -8,6 +8,7 @@
 
 import { GTA6_CHARACTERS } from './catalog/gta6'
 import { GTA_SA_CHARACTERS } from './catalog/gta-sa'
+import { MULTIVERSE_CHARACTERS } from './catalog/multiverse'
 
 /** Unidade em que a prova é medida — carga ou tempo segurado. */
 export type ProvaUnit = 'kg' | 's'
@@ -21,40 +22,119 @@ export type ProvaUnit = 'kg' | 's'
  * livre, trocar o `id` desliga tudo o que apontava para ele.
  */
 export const PROVAS = [
+  // --- Peito
   { id: 'supino', name: 'Supino', unit: 'kg', inPhrase: 'no supino' },
-  { id: 'crucifixo', name: 'Crucifixo', unit: 'kg', inPhrase: 'no crucifixo' },
+  { id: 'supino-inclinado', name: 'Supino inclinado', unit: 'kg', inPhrase: 'no supino inclinado' },
+  // Crucifixo do GTA VI (Chest Flys): máquina, carga total do stack.
+  { id: 'crucifixo', name: 'Crucifixo máquina', unit: 'kg', inPhrase: 'no crucifixo máquina' },
+  {
+    id: 'crucifixo-reto',
+    name: 'Crucifixo reto (por mão)',
+    unit: 'kg',
+    inPhrase: 'no crucifixo reto',
+  },
+  {
+    id: 'crucifixo-inclinado',
+    name: 'Crucifixo inclinado (por mão)',
+    unit: 'kg',
+    inPhrase: 'no crucifixo inclinado',
+  },
   { id: 'crossover', name: 'Crossover na polia', unit: 'kg', inPhrase: 'no crossover' },
+  // --- Pernas e glúteos
   { id: 'agachamento', name: 'Agachamento', unit: 'kg', inPhrase: 'no agachamento' },
-  { id: 'terra', name: 'Levantamento terra', unit: 'kg', inPhrase: 'no levantamento terra' },
   { id: 'leg-press', name: 'Leg press', unit: 'kg', inPhrase: 'no leg press' },
+  {
+    id: 'leg-press-unilateral',
+    name: 'Leg press unilateral (por lado)',
+    unit: 'kg',
+    inPhrase: 'no leg press unilateral',
+  },
+  { id: 'extensora', name: 'Cadeira extensora', unit: 'kg', inPhrase: 'na cadeira extensora' },
+  { id: 'flexora', name: 'Flexora', unit: 'kg', inPhrase: 'na flexora' },
+  { id: 'abdutora', name: 'Cadeira abdutora', unit: 'kg', inPhrase: 'na cadeira abdutora' },
+  { id: 'adutora', name: 'Cadeira adutora', unit: 'kg', inPhrase: 'na cadeira adutora' },
+  // Terra convencional e terra romano são movimentos diferentes: o romano é
+  // dobradiça de quadril, sem tirar a barra do chão a cada repetição.
+  { id: 'terra', name: 'Levantamento terra', unit: 'kg', inPhrase: 'no levantamento terra' },
+  {
+    id: 'terra-romano',
+    name: 'Levantamento terra romano',
+    unit: 'kg',
+    inPhrase: 'no terra romano',
+  },
   {
     id: 'elevacao-pelvica',
     name: 'Elevação pélvica',
     unit: 'kg',
     inPhrase: 'na elevação pélvica',
   },
-  { id: 'desenvolvimento', name: 'Desenvolvimento', unit: 'kg', inPhrase: 'no desenvolvimento' },
-  // Carga de UM halter, como se anota no app: comparar o par com a barra de
-  // alguém seria injusto para os dois lados.
+  { id: 'panturrilha', name: 'Panturrilha', unit: 'kg', inPhrase: 'na panturrilha' },
+  // --- Costas
+  { id: 'puxada', name: 'Puxada', unit: 'kg', inPhrase: 'na puxada' },
+  {
+    id: 'puxada-triangulo',
+    name: 'Puxada com triângulo',
+    unit: 'kg',
+    inPhrase: 'na puxada com triângulo',
+  },
+  { id: 'remada', name: 'Remada curvada', unit: 'kg', inPhrase: 'na remada curvada' },
+  { id: 'remada-baixa', name: 'Remada baixa', unit: 'kg', inPhrase: 'na remada baixa' },
+  // --- Ombros
+  // Máquina ou barra: a carga total. Com halteres é outra prova, por mão —
+  // comparar o par com a máquina de alguém seria injusto para os dois lados.
+  {
+    id: 'desenvolvimento',
+    name: 'Desenvolvimento máquina',
+    unit: 'kg',
+    inPhrase: 'no desenvolvimento máquina',
+  },
   {
     id: 'desenvolvimento-halteres',
     name: 'Desenvolvimento com halteres (por mão)',
     unit: 'kg',
     inPhrase: 'no desenvolvimento com halteres',
   },
-  { id: 'puxada', name: 'Puxada', unit: 'kg', inPhrase: 'na puxada' },
-  { id: 'remada', name: 'Remada', unit: 'kg', inPhrase: 'na remada' },
-  { id: 'rosca', name: 'Rosca', unit: 'kg', inPhrase: 'na rosca' },
+  {
+    id: 'elevacao-frontal',
+    name: 'Elevação frontal (por mão)',
+    unit: 'kg',
+    inPhrase: 'na elevação frontal',
+  },
+  {
+    id: 'elevacao-lateral',
+    name: 'Elevação lateral (por mão)',
+    unit: 'kg',
+    inPhrase: 'na elevação lateral',
+  },
+  {
+    id: 'crucifixo-inverso-maquina',
+    name: 'Crucifixo inverso máquina',
+    unit: 'kg',
+    inPhrase: 'no crucifixo inverso máquina',
+  },
+  {
+    id: 'crucifixo-inverso',
+    name: 'Crucifixo inverso com halteres (por mão)',
+    unit: 'kg',
+    inPhrase: 'no crucifixo inverso com halteres',
+  },
+  // --- Braços
+  { id: 'rosca', name: 'Rosca com barra', unit: 'kg', inPhrase: 'na rosca com barra' },
   {
     id: 'rosca-halteres',
     name: 'Rosca com halteres (por mão)',
     unit: 'kg',
     inPhrase: 'na rosca com halteres',
   },
-  { id: 'triceps', name: 'Tríceps', unit: 'kg', inPhrase: 'no tríceps' },
-  { id: 'extensora', name: 'Cadeira extensora', unit: 'kg', inPhrase: 'na cadeira extensora' },
-  { id: 'flexora', name: 'Flexora', unit: 'kg', inPhrase: 'na flexora' },
-  { id: 'panturrilha', name: 'Panturrilha', unit: 'kg', inPhrase: 'na panturrilha' },
+  {
+    id: 'rosca-inclinada',
+    name: 'Rosca alternada inclinada (por mão)',
+    unit: 'kg',
+    inPhrase: 'na rosca alternada inclinada',
+  },
+  { id: 'triceps', name: 'Tríceps na polia', unit: 'kg', inPhrase: 'no tríceps na polia' },
+  { id: 'triceps-frances', name: 'Tríceps francês', unit: 'kg', inPhrase: 'no tríceps francês' },
+  // --- Outros
   { id: 'kettlebell', name: 'Kettlebell swing', unit: 'kg', inPhrase: 'no kettlebell swing' },
   { id: 'prancha', name: 'Prancha', unit: 's', inPhrase: 'na prancha' },
 ] as const satisfies readonly {
@@ -89,8 +169,8 @@ export const PROVA_BY_SEED_NAME: Record<string, ProvaId> = {
   'Leg press': 'leg-press',
   'Puxada frontal': 'puxada',
   'Remada curvada': 'remada',
-  'Remada baixa': 'remada',
-  'Remada baixa com triângulo': 'remada',
+  'Remada baixa': 'remada-baixa',
+  'Remada baixa com triângulo': 'remada-baixa',
   'Rosca direta': 'rosca',
   'Tríceps na polia': 'triceps',
   'Cadeira extensora': 'extensora',
@@ -101,6 +181,8 @@ export const PROVA_BY_SEED_NAME: Record<string, ProvaId> = {
   // lista antes da v10 renomear o exercício.
   'Panturrilha em pé': 'panturrilha',
   'Desenvolvimento com halteres': 'desenvolvimento-halteres',
+  'Elevação lateral': 'elevacao-lateral',
+  'Crucifixo inverso com halteres': 'crucifixo-inverso',
   Prancha: 'prancha',
 }
 
@@ -111,6 +193,8 @@ export interface CharacterLevel {
   level: number
   /** Mesma unidade de `Character.loads`. Prova ausente: não visto neste nível. */
   loads: Loads
+  /** Faixa global deste nível ("Tier 3 alto"), quando muda de nível para nível. */
+  tier?: string
 }
 
 export interface Character {
@@ -147,6 +231,25 @@ export interface Character {
   loads?: Loads
   /** Números ainda em revisão: a página do personagem avisa. */
   provisional?: boolean
+  /**
+   * Faixa global do levantamento Multiverse Gym ("Tier 1", "Tier 4 alto"):
+   * onde o personagem fica na escala, do civil pouco treinado ao sobre-humano.
+   * Um nível pode ter a sua própria (`CharacterLevel.tier`).
+   */
+  tier?: string
+  /**
+   * Cargas que são estimativa recreativa do levantamento — carga de trabalho
+   * plausível para 6 a 12 repetições —, e não valor exibido no jogo. `'all'`
+   * para o personagem inteiro; uma lista quando só parte é estimada (o CJ tem
+   * supino e rosca do jogo e o resto estimado).
+   */
+  estimated?: 'all' | readonly ProvaId[]
+}
+
+/** A carga deste personagem nesta prova é estimativa, não valor do jogo? */
+export function isEstimate(character: Character, prova: ProvaId): boolean {
+  const { estimated } = character
+  return estimated === 'all' || (estimated?.includes(prova) ?? false)
 }
 
 /**
@@ -160,6 +263,8 @@ export interface Rung {
   character: Character
   level?: number
   loads: Loads
+  /** A faixa global deste degrau: a do nível, ou a do personagem. */
+  tier?: string
 }
 
 export function rungsOf(character: Character): Rung[] {
@@ -173,11 +278,14 @@ export function rungsOf(character: Character): Rung[] {
       character,
       level: level.level,
       loads: level.loads,
+      tier: level.tier ?? character.tier,
     }))
   }
 
   const loads = character.loads ?? {}
-  return Object.keys(loads).length > 0 ? [{ key: character.id, character, loads }] : []
+  return Object.keys(loads).length > 0
+    ? [{ key: character.id, character, loads, tier: character.tier }]
+    : []
 }
 
 /** "Força 3"; `undefined` para o personagem sem níveis. */
@@ -194,11 +302,44 @@ export function rungName(rung: Rung): string {
 }
 
 /**
+ * A ordem da Arena: do personagem mais fraco ao mais forte, pela faixa global
+ * do levantamento. O CJ, que atravessa do Tier 2 ao 4, fica no meio. Quem não
+ * está na lista vai para o fim, na ordem do arquivo.
+ */
+const TIER_ORDER = [
+  'sh2-james',
+  'aw-alan',
+  're7-ethan',
+  'tlou2-ellie',
+  'dr-frank',
+  'u4-nathan',
+  'mp1-max',
+  'y6-kiryu',
+  'gtasa-cj',
+  'gta6-lucia',
+  'sottr-lara',
+  'gta6-jason',
+  'ak-batman',
+]
+
+function byTier(characters: Character[]): Character[] {
+  const rank = (c: Character) => {
+    const index = TIER_ORDER.indexOf(c.id)
+    return index === -1 ? TIER_ORDER.length : index
+  }
+  return [...characters].sort((a, b) => rank(a) - rank(b))
+}
+
+/**
  * Os personagens, um arquivo por jogo em `catalog/`. Cada arquivo guarda os
  * números como vieram da fonte (libras, observações) e converte aqui na hora
  * de montar o personagem.
  */
-export const CHARACTERS: Character[] = [...GTA6_CHARACTERS, ...GTA_SA_CHARACTERS]
+export const CHARACTERS: Character[] = byTier([
+  ...MULTIVERSE_CHARACTERS,
+  ...GTA6_CHARACTERS,
+  ...GTA_SA_CHARACTERS,
+])
 
 /** Todos os degraus da Arena, de todos os personagens. */
 export const RUNGS: Rung[] = CHARACTERS.flatMap(rungsOf)

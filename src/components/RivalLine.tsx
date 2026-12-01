@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { DEFAULT_WEIGHT_STEP, type Exercise, type SetBlock } from '../db/db'
 import { getExerciseDuel } from '../db/arena'
-import { rungName, type Rung } from '../db/characters'
+import { isEstimate, rungName, type Rung } from '../db/characters'
 import { beep } from '../lib/feedback'
 import {
   formatMark,
@@ -133,6 +133,7 @@ export function RivalLine({ exercise, sessionId, blocks }: Props) {
             Disputando com <strong>{rungName(rival)}</strong>
           </div>
           <div>
+            {isEstimate(rival.character, prova.id) && '≈ '}
             {formatMark(theirs, prova.unit)}
             {gap !== undefined && ` · faltam ${formatMark(gap, prova.unit)}`}
             {goal && (
