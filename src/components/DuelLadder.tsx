@@ -1,8 +1,9 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { Exercise } from '../db/db'
 import { getExerciseDuel } from '../db/arena'
-import { isProvaVisible, levelName, PROVAS, type Rung } from '../db/characters'
+import { isEstimate, isProvaVisible, levelName, PROVAS, type Rung } from '../db/characters'
 import { getArenaSettings } from '../db/queries'
 import {
   formatMark,
@@ -26,6 +27,7 @@ export function DuelLadder({ exercise }: Props) {
   const navigate = useNavigate()
   const result = useLiveQuery(() => getExerciseDuel(exercise.id), [exercise.id, exercise.prova])
   const settings = useLiveQuery(getArenaSettings, [])
+  const [showAll, setShowAll] = useState(false)
 
   // Aeróbico não tem prova; sem prova ligada, só o convite para ligar.
   if (exercise.kind === 'cardio' || result === undefined || !settings) return null
@@ -52,6 +54,13 @@ export function DuelLadder({ exercise }: Props) {
 
   const { prova, mark, duel, beatenAt } = result
   const contenders = duel.beaten.length + duel.ahead.length
+
+  // Com muitos personagens a escada passa de trinta degraus: de início, só os
+  // três mais perto de você para cima e para baixo.
+  const NEAR = 3
+  const nearAhead = showAll ? duel.ahead : duel.ahead.slice(0, NEAR)
+  const nearBeaten = showAll ? duel.beaten : duel.beaten.slice(-NEAR)
+  const hidden = contenders - nearAhead.length - nearBeaten.length
   // Prova sem personagem: a seção só diria "ninguém disputa".
   if (contenders === 0 && !show) return null
 
@@ -80,6 +89,7 @@ export function DuelLadder({ exercise }: Props) {
         </div>
         <span className={beaten ? 'list__value is-beaten' : 'list__value'}>
           {beaten && '✓ '}
+          {isEstimate(rung.character, prova.id) && '≈ '}
           {formatMark(loadOf(rung, prova.id)!, prova.unit)}
         </span>
       </button>
@@ -102,7 +112,7 @@ export function DuelLadder({ exercise }: Props) {
       ) : (
         <div className="list">
           {/* Do mais forte para o mais fraco, como um placar: você no meio. */}
-          {[...duel.ahead].reverse().map((rung) => row(rung, false))}
+          {[...nearAhead].reverse().map((rung) => row(rung, false))}
           <div className="list__item list__item--you">
             <span className="avatar avatar--md avatar--you" aria-hidden="true">
               💪
@@ -123,8 +133,21 @@ export function DuelLadder({ exercise }: Props) {
               {mark ? formatMark(mark.value, prova.unit) : '—'}
             </span>
           </div>
-          {[...duel.beaten].reverse().map((rung) => row(rung, true))}
+          {[...nearBeaten].reverse().map((rung) => row(rung, true))}
         </div>
+      )}
+      {hidden > 0 && (
+        <button
+          type="button"
+          className="btn btn--sm btn--ghost btn--block"
+          style={{ marginTop: 8 }}
+          onClick={() => setShowAll(true)}
+        >
+          Ver a escada inteira ({contenders} degraus)
+        </button>
+      )}
+      {[...duel.ahead, ...duel.beaten].some((rung) => isEstimate(rung.character, prova.id)) && (
+        <p className="hint">“≈” é estimativa recreativa: carga plausível para 6 a 12 repetições.</p>
       )}
     </>
   )

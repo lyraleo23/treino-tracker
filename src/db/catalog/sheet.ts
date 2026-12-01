@@ -12,11 +12,13 @@ export type Status =
   | 'confirmado'
   /** Carga clara, mas a associação com o exercício ou a convenção é provável. */
   | 'associacao-provavel'
+  /** Sem carga no jogo: estimativa recreativa do levantamento. */
+  | 'estimativa'
 
 export interface Observation {
   /**
-   * As cargas do jogo, em kg, da mais leve à mais pesada: a posição é o nível
-   * (a 1ª é o nível 1). Com menos cargas que níveis, os níveis de cima ficam
+   * As cargas do jogo, em kg (segundos, nas provas de tempo), da mais leve à
+   * mais pesada: a posição é o nível (a 1ª é o nível 1). Com menos cargas que níveis, os níveis de cima ficam
    * sem esta prova.
    */
   kg: number[]

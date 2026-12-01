@@ -100,6 +100,16 @@ sem backend e sem cadastro. Todos os dados ficam no próprio aparelho (IndexedDB
     carga mais leve do menu é a Força 1 e a mais pesada, a Força 4. Do **GTA: San
     Andreas** vem o **CJ**, Nível 1 a 10, com as cargas das academias do jogo no
     supino (40 a 320 lb) e na rosca com halteres (20 a 110 lb, por halter).
+  - **Multiverse Gym**: do levantamento de mesmo nome vêm personagens de outros
+    jogos — James Sunderland, Alan Wake, Ethan Winters, Ellie, Frank West, Nathan
+    Drake, Max Payne, Kazuma Kiryu, Lara Croft e Batman —, e o CJ ganha os outros
+    exercícios do Nível 1 ao 10. Esses jogos não têm carga de academia: os números
+    são **estimativas recreativas** do levantamento (carga plausível para uma série
+    de 6 a 12 repetições, pelo centro da faixa), marcadas com "≈" na Arena. Cada
+    personagem mostra o seu **tier** — a faixa global, do civil pouco treinado
+    (Tier 1) à elite humana (Tier 5). As provas seguem um a um os exercícios do
+    levantamento (supino inclinado, terra romano, crucifixo por mão...), e a escada
+    de cada exercício abre nos três degraus mais perto de você.
   - **Provas sem personagem** (remada, prancha...) ficam ocultas por padrão; em
     *Ajustes → Arena* dá para mostrá-las. Ocultar não mexe nos exercícios: eles
     continuam ligados à prova, que volta sozinha quando um personagem a disputar. A foto é escolhida no
