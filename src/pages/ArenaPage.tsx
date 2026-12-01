@@ -6,6 +6,7 @@ import { getArenaSettings } from '../db/queries'
 import {
   formatMark,
   formatRatio,
+  MARK_MODE,
   METRIC_LABEL,
   MIN_SHARED_PROVAS,
   RATIO_CAP,
@@ -266,9 +267,10 @@ export function ArenaPage() {
               })}
             </div>
             <p className="hint">
-              Melhor série de cada prova nos últimos {STRENGTH_WINDOW_DAYS} dias, em{' '}
-              {METRIC_LABEL[STRENGTH_METRIC]}. Com duas máquinas na mesma prova, vale a
-              melhor.
+              {MARK_MODE === 'latest'
+                ? `O maior peso da sessão mais recente de cada exercício (dos últimos ${STRENGTH_WINDOW_DAYS} dias): subiu ou baixou a carga, a marca acompanha. Num treino em andamento ela só sobe; terminado, vale o que a sessão fez.`
+                : `Melhor série de cada prova nos últimos ${STRENGTH_WINDOW_DAYS} dias, em ${METRIC_LABEL[STRENGTH_METRIC]}.`}{' '}
+              Com duas máquinas na mesma prova, vale a melhor.
             </p>
           </>
         )}

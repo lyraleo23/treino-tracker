@@ -22,8 +22,26 @@ export type StrengthMetric = 'e1rm' | 'maxWeight'
 export const STRENGTH_METRIC: StrengthMetric = 'maxWeight'
 
 /**
- * Só as séries dos últimos 90 dias contam. Parou de treinar, a marca cai e o
- * personagem pode voltar a ficar na frente — a Arena mede a forma de agora.
+ * Qual série vira a sua marca numa prova.
+ *
+ * - `latest`: o maior peso da sessão mais recente do exercício. Subiu a carga,
+ *   a marca sobe; baixou, a marca desce — e o personagem que você tinha
+ *   passado pode voltar para a sua frente.
+ * - `best`: o maior peso de toda a janela de 90 dias. A marca só sobe.
+ *
+ * Com `latest`, uma sessão em andamento só faz a marca subir: o aquecimento
+ * não pode derrubar o rival no meio do treino. Terminada a sessão, vale o que
+ * ela fez, para cima ou para baixo.
+ */
+export type MarkMode = 'latest' | 'best'
+
+/** O modo em uso. O outro fica pronto: trocar aqui troca o app inteiro. */
+export const MARK_MODE: MarkMode = 'latest'
+
+/**
+ * Só as séries dos últimos 90 dias contam. Com `latest`, é quão velha a
+ * sessão mais recente pode ser: parou de treinar o exercício, ele sai da
+ * disputa — a Arena mede a forma de agora.
  */
 export const STRENGTH_WINDOW_DAYS = 90
 

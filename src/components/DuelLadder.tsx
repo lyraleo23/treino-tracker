@@ -8,6 +8,7 @@ import { getArenaSettings } from '../db/queries'
 import {
   formatMark,
   loadOf,
+  MARK_MODE,
   METRIC_LABEL,
   STRENGTH_METRIC,
   STRENGTH_WINDOW_DAYS,
@@ -67,7 +68,7 @@ export function DuelLadder({ exercise }: Props) {
   const row = (rung: Rung, beaten: boolean) => {
     const level = levelName(rung)
     const status = beaten
-      ? `vencido em ${formatDate(beatenAt[rung.key] ?? Date.now())}`
+      ? `vencido ${MARK_MODE === 'latest' ? 'desde' : 'em'} ${formatDate(beatenAt[rung.key] ?? Date.now())}`
       : rung === duel.rival
         ? 'seu rival'
         : rung.character.game
@@ -100,11 +101,11 @@ export function DuelLadder({ exercise }: Props) {
     <>
       <h2 className="section-title">Arena · {prova.name}</h2>
       <p className="hint" style={{ marginTop: 0 }}>
-        {mark
-          ? `Sua marca: ${formatMark(mark.value, prova.unit)}`
-          : 'Nenhuma série que conte'}
-        {prova.unit === 'kg' && ` (${METRIC_LABEL[STRENGTH_METRIC]})`} nos últimos{' '}
-        {STRENGTH_WINDOW_DAYS} dias.
+        {!mark
+          ? `Nenhuma série que conte nos últimos ${STRENGTH_WINDOW_DAYS} dias.`
+          : MARK_MODE === 'latest'
+            ? `Sua marca: ${formatMark(mark.value, prova.unit)}, o maior peso da sessão mais recente (${formatDate(mark.at)}). Subiu ou baixou a carga, a marca acompanha.`
+            : `Sua marca: ${formatMark(mark.value, prova.unit)}${prova.unit === 'kg' ? ` (${METRIC_LABEL[STRENGTH_METRIC]})` : ''} nos últimos ${STRENGTH_WINDOW_DAYS} dias.`}
       </p>
 
       {contenders === 0 ? (
